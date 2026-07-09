@@ -1,0 +1,266 @@
+import Link from "next/link";
+
+type CharCell = { deva: string; roman: string; slug: string };
+type EmptyCell = { empty: true };
+type Cell = CharCell | EmptyCell;
+
+type Row = {
+  labelDeva: string;
+  labelEng: string;
+  cells: Cell[];
+};
+
+const VOWEL_ROWS: Row[] = [
+  {
+    labelDeva: "स्वर",
+    labelEng: "Vowels",
+    cells: [
+      { deva: "अ", roman: "a", slug: "swar" },
+      { deva: "आ", roman: "ā", slug: "swar" },
+      { deva: "इ", roman: "i", slug: "swar" },
+      { deva: "ई", roman: "ī", slug: "swar" },
+      { deva: "उ", roman: "u", slug: "swar" },
+      { deva: "ऊ", roman: "ū", slug: "swar" },
+      { deva: "ऋ", roman: "ṛ", slug: "swar" },
+      { deva: "ॠ", roman: "ṝ", slug: "swar" },
+    ],
+  },
+  {
+    labelDeva: "",
+    labelEng: "",
+    cells: [
+      { deva: "ऌ", roman: "ḷ", slug: "swar" },
+      { deva: "ॡ", roman: "ḹ", slug: "swar" },
+      { deva: "ए", roman: "e", slug: "swar" },
+      { deva: "ऐ", roman: "ai", slug: "swar" },
+      { deva: "ओ", roman: "o", slug: "swar" },
+      { deva: "औ", roman: "au", slug: "swar" },
+      { deva: "अं", roman: "aṃ", slug: "swar" },
+      { deva: "अः", roman: "aḥ", slug: "swar" },
+    ],
+  },
+];
+
+const CONSONANT_ROWS: Row[] = [
+  {
+    labelDeva: "क-वर्ग", labelEng: "Velar",
+    cells: [
+      { deva: "क", roman: "ka", slug: "ka" },
+      { deva: "ख", roman: "kha", slug: "kha" },
+      { deva: "ग", roman: "ga", slug: "ga" },
+      { deva: "घ", roman: "gha", slug: "gha" },
+      { deva: "ङ", roman: "ṅa", slug: "nga" },
+      { empty: true }, { empty: true }, { empty: true },
+    ],
+  },
+  {
+    labelDeva: "च-वर्ग", labelEng: "Palatal",
+    cells: [
+      { deva: "च", roman: "ca", slug: "ca" },
+      { deva: "छ", roman: "cha", slug: "cha" },
+      { deva: "ज", roman: "ja", slug: "ja" },
+      { deva: "झ", roman: "jha", slug: "jha" },
+      { deva: "ञ", roman: "ña", slug: "nya" },
+      { empty: true }, { empty: true }, { empty: true },
+    ],
+  },
+  {
+    labelDeva: "ट-वर्ग", labelEng: "Retroflex",
+    cells: [
+      { deva: "ट", roman: "ṭa", slug: "tta" },
+      { deva: "ठ", roman: "ṭha", slug: "ttha" },
+      { deva: "ड", roman: "ḍa", slug: "dda" },
+      { deva: "ढ", roman: "ḍha", slug: "ddha" },
+      { deva: "ण", roman: "ṇa", slug: "nna" },
+      { empty: true }, { empty: true }, { empty: true },
+    ],
+  },
+  {
+    labelDeva: "त-वर्ग", labelEng: "Dental",
+    cells: [
+      { deva: "त", roman: "ta", slug: "ta" },
+      { deva: "थ", roman: "tha", slug: "tha" },
+      { deva: "द", roman: "da", slug: "da" },
+      { deva: "ध", roman: "dha", slug: "dha" },
+      { deva: "न", roman: "na", slug: "na" },
+      { empty: true }, { empty: true }, { empty: true },
+    ],
+  },
+  {
+    labelDeva: "प-वर्ग", labelEng: "Labial",
+    cells: [
+      { deva: "प", roman: "pa", slug: "pa" },
+      { deva: "फ", roman: "pha", slug: "pha" },
+      { deva: "ब", roman: "ba", slug: "ba" },
+      { deva: "भ", roman: "bha", slug: "bha" },
+      { deva: "म", roman: "ma", slug: "ma" },
+      { empty: true }, { empty: true }, { empty: true },
+    ],
+  },
+  {
+    labelDeva: "अन्तस्थ", labelEng: "Semi-vowels",
+    cells: [
+      { deva: "य", roman: "ya", slug: "ya" },
+      { deva: "र", roman: "ra", slug: "ra" },
+      { deva: "ल", roman: "la", slug: "la" },
+      { deva: "व", roman: "va", slug: "va" },
+      { empty: true }, { empty: true }, { empty: true }, { empty: true },
+    ],
+  },
+  {
+    labelDeva: "ऊष्मन्", labelEng: "Sibilants",
+    cells: [
+      { deva: "श", roman: "śa", slug: "sha" },
+      { deva: "ष", roman: "ṣa", slug: "ssa" },
+      { deva: "स", roman: "sa", slug: "sa" },
+      { deva: "ह", roman: "ha", slug: "ha" },
+      { empty: true }, { empty: true }, { empty: true }, { empty: true },
+    ],
+  },
+];
+
+const CONJUNCT_ROWS: Row[] = [
+  {
+    labelDeva: "संयुक्त", labelEng: "Conjunct",
+    cells: [
+      { deva: "क्ष", roman: "kṣa", slug: "ksha" },
+      { deva: "त्र", roman: "tra", slug: "tra" },
+      { deva: "ज्ञ", roman: "jña", slug: "jna" },
+      { empty: true }, { empty: true }, { empty: true }, { empty: true }, { empty: true },
+    ],
+  },
+];
+
+function VarnaGrid({ rows }: { rows: Row[] }) {
+  return (
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "clamp(46px, 8.5vw, 76px) repeat(8, 1fr)",
+        border: "1px solid #c9b6d6",
+        borderRight: "none",
+        borderBottom: "none",
+      }}
+    >
+      {rows.map((row, ri) => (
+        <GridRow key={ri} row={row} />
+      ))}
+    </div>
+  );
+}
+
+function GridRow({ row }: { row: Row }) {
+  return (
+    <>
+      <div
+        style={{
+          background: "#ede4f7",
+          borderRight: "1px solid #c9b6d6",
+          borderBottom: "1px solid #c9b6d6",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: "3px 2px",
+          textAlign: "center",
+        }}
+      >
+        {row.labelDeva && (
+          <span style={{ fontSize: "clamp(10px, 2vw, 14px)", fontWeight: 700, lineHeight: 1.3 }}>
+            {row.labelDeva}
+          </span>
+        )}
+        {row.labelEng && (
+          <span style={{ fontSize: "clamp(7px, 1.3vw, 9px)", color: "#666", fontStyle: "italic", marginTop: 1 }}>
+            {row.labelEng}
+          </span>
+        )}
+      </div>
+      {row.cells.map((cell, ci) =>
+        "empty" in cell ? (
+          <div
+            key={ci}
+            style={{
+              background: "#fafafa",
+              borderRight: "1px solid #c9b6d6",
+              borderBottom: "1px solid #c9b6d6",
+            }}
+          />
+        ) : (
+          <Link
+            key={ci}
+            href={`/practice/${cell.slug}`}
+            title={`Practice ${cell.deva} (${cell.roman})`}
+            style={{
+              borderRight: "1px solid #c9b6d6",
+              borderBottom: "1px solid #c9b6d6",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "4px 2px 3px",
+              minHeight: "clamp(42px, 8vw, 58px)",
+              cursor: "pointer",
+              textDecoration: "none",
+              transition: "background 0.15s",
+            }}
+            className="hover:bg-indigo-50 dark:hover:bg-indigo-950/40"
+          >
+            <span style={{ fontSize: "clamp(18px, 3.8vw, 30px)", lineHeight: 1.15, color: "#111" }}>
+              {cell.deva}
+            </span>
+            <span style={{ fontSize: "clamp(7px, 1.3vw, 9px)", color: "#666", fontStyle: "italic", marginTop: 2 }}>
+              {cell.roman}
+            </span>
+          </Link>
+        )
+      )}
+    </>
+  );
+}
+
+export default function VarnamalaPage() {
+  return (
+    <div
+      style={{
+        fontFamily: '"Noto Sans Devanagari", "Mangal", "Nirmala UI", sans-serif',
+        maxWidth: 730,
+        margin: "0 auto",
+      }}
+    >
+      <h1
+        className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-1 text-center"
+        style={{ fontFamily: "inherit" }}
+      >
+        देवनागिरि वर्णमाला
+      </h1>
+      <p className="text-center text-gray-500 dark:text-gray-400 mb-6 text-sm">
+        Devanagari Alphabet — click any letter to open its practice sheet
+      </p>
+
+      <div className="mb-2 text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400"
+        style={{ borderBottom: "2px solid #c9b6d6", paddingBottom: 3 }}>
+        स्वर — Vowels
+      </div>
+      <div className="mb-5">
+        <VarnaGrid rows={VOWEL_ROWS} />
+      </div>
+
+      <div className="mb-2 text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400"
+        style={{ borderBottom: "2px solid #c9b6d6", paddingBottom: 3 }}>
+        व्यञ्जन — Consonants
+      </div>
+      <div className="mb-5">
+        <VarnaGrid rows={CONSONANT_ROWS} />
+      </div>
+
+      <div className="mb-2 text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400"
+        style={{ borderBottom: "2px solid #c9b6d6", paddingBottom: 3 }}>
+        संयुक्त — Additional / Conjunct Letters
+      </div>
+      <div className="mb-5">
+        <VarnaGrid rows={CONJUNCT_ROWS} />
+      </div>
+    </div>
+  );
+}
