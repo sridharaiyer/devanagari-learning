@@ -149,23 +149,23 @@ export default function PracticeSheet({
   return (
     <>
       <style>{`
+        @page { size: A4 portrait; margin: 0; }
         @media print {
           body * { visibility: hidden; }
           .practice-sheet-wrap, .practice-sheet-wrap * { visibility: visible; }
           .practice-sheet-wrap {
-            position: fixed;
+            position: absolute;
             top: 0;
             left: 0;
             width: 100%;
-            max-width: none;
-            padding: 0;
-            margin: 0;
+            box-sizing: border-box;
+            max-width: none !important;
+            padding: 10mm 8mm !important;
+            margin: 0 !important;
           }
+          .no-print { display: none !important; }
+          .row-group-gap { height: 4mm !important; }
           body { background: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        }
-        @page { size: A4 portrait; margin: 0; }
-        @media print {
-          .practice-sheet-wrap { padding: 10mm 8mm !important; }
         }
       `}</style>
 
@@ -176,9 +176,12 @@ export default function PracticeSheet({
         >
           ← Back to Varnamala
         </Link>
-        <span className="text-sm text-gray-500 dark:text-gray-400">
-          To print or save as PDF, use your browser&apos;s Print option (⌘P / Ctrl+P).
-        </span>
+        <button
+          onClick={() => window.print()}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition-colors"
+        >
+          Save as PDF
+        </button>
       </div>
 
       <div
@@ -219,7 +222,7 @@ export default function PracticeSheet({
         <PracticeRow columns={columns} />
         <PracticeRow columns={columns} />
 
-        <div style={{ height: "clamp(6px, 2vw, 16px)" }} />
+        <div className="row-group-gap" style={{ height: "clamp(6px, 2vw, 16px)" }} />
 
         <LettersRow chars={row2} columns={columns} />
         <PracticeRow columns={columns} />
