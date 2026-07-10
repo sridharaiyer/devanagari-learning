@@ -22,6 +22,9 @@ export default async function PracticePage({
       row1={letter.row1}
       row2={letter.row2}
       columns={letter.category === "vowel" ? 8 : 7}
+      slug={letter.slug}
+      category={letter.category}
+      roman={letter.roman}
     />
   );
 }

@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 interface PracticeSheetProps {
   practiceTitle: string;
@@ -8,6 +10,9 @@ interface PracticeSheetProps {
   row1: string[];
   row2: string[];
   columns?: number;
+  slug?: string;
+  category?: "vowel" | "consonant" | "conjunct";
+  roman?: string;
 }
 
 const CELL_STYLE: React.CSSProperties = {
@@ -78,19 +83,21 @@ function PracticeCell() {
 
 function LettersRow({ chars, columns }: { chars: string[]; columns: number }) {
   const paddingTop = "14%";
-  const fontSize = columns === 7 ? "clamp(18px, 7.5vw, 60.5px)" : "clamp(18px, 6.5vw, 47px)";
+  const fontSize = columns === 7 ? "clamp(18px, 7.5vw, 66px)" : "clamp(18px, 7.5vw, 60px)";
 
   return (
     <div
+      className="letters-row-print"
       style={{
         display: "grid",
         gridTemplateColumns: `repeat(${columns}, 1fr)`,
-        marginBottom: 3,
+        marginBottom: 8,
       }}
     >
       {chars.map((ch, i) => (
         <div
           key={i}
+          className={`lrc-${columns}`}
           style={{
             ...CELL_STYLE,
             ...(i === columns - 1 ? { borderRight: "1px solid #c9b6d6" } : {}),
@@ -115,10 +122,11 @@ function LettersRow({ chars, columns }: { chars: string[]; columns: number }) {
 function PracticeRow({ columns }: { columns: number }) {
   return (
     <div
+      className="practice-row-print"
       style={{
         display: "grid",
         gridTemplateColumns: `repeat(${columns}, 1fr)`,
-        marginBottom: "clamp(4px, 1.5vw, 10px)",
+        marginBottom: 8,
       }}
     >
       {Array.from({ length: columns }).map((_, i) => (
@@ -127,7 +135,7 @@ function PracticeRow({ columns }: { columns: number }) {
           style={{
             ...CELL_STYLE,
             ...(i === columns - 1 ? { borderRight: "1px solid #c9b6d6" } : {}),
-            aspectRatio: "1 / 0.8",
+            aspectRatio: "1 / 1",
           }}
         >
           <span style={GUIDE_BEFORE} />
@@ -144,51 +152,25 @@ export default function PracticeSheet({
   row1,
   row2,
   columns = 8,
+  slug,
+  category,
+  roman,
 }: PracticeSheetProps) {
+  const [mounted, setMounted] = useState(false);
 
-  return (
-    <>
-      <style>{`
-        @media print {
-          body * { visibility: hidden; }
-          .practice-sheet-wrap, .practice-sheet-wrap * { visibility: visible; }
-          .practice-sheet-wrap {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            max-width: none;
-            padding: 0;
-            margin: 0;
-          }
-          body { background: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        }
-        @page { size: A4 portrait; margin: 0; }
-        @media print {
-          .practice-sheet-wrap { padding: 10mm 8mm !important; }
-        }
-      `}</style>
+  useEffect(() => {
+    setMounted(true);
+    const filename = category === "vowel" ? "devanagari_vowels" : `devanagari_${slug}_series`;
+    document.title = filename;
+    return () => { document.title = "Devanagari Learning"; };
+  }, [slug, category]);
 
-      <div className="no-print mb-4 flex items-center gap-4">
-        <Link
-          href="/varnamala"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-        >
-          ← Back to Varnamala
-        </Link>
-        <span className="text-sm text-gray-500 dark:text-gray-400">
-          To print or save as PDF, use your browser&apos;s Print option (⌘P / Ctrl+P).
-        </span>
-      </div>
-
+  function SheetBody() {
+    return (
       <div
-        className="practice-sheet-wrap"
         style={{
           fontFamily: '"Noto Sans Devanagari", "Mangal", "Nirmala UI", sans-serif',
-          maxWidth: 720,
-          margin: "0 auto",
           background: "#fff",
-          padding: "clamp(12px, 3vw, 24px)",
         }}
       >
         <div
@@ -196,7 +178,7 @@ export default function PracticeSheet({
             textAlign: "center",
             fontSize: "clamp(18px, 4vw, 26px)",
             fontWeight: 700,
-            marginBottom: 2,
+            marginBottom: 4,
           }}
         >
           {practiceTitle}
@@ -216,17 +198,75 @@ export default function PracticeSheet({
         <LettersRow chars={row1} columns={columns} />
         <PracticeRow columns={columns} />
         <PracticeRow columns={columns} />
-        <PracticeRow columns={columns} />
-        <PracticeRow columns={columns} />
 
-        <div style={{ height: "clamp(6px, 2vw, 16px)" }} />
+        <div className="row-group-gap" style={{ height: "clamp(8px, 2vw, 20px)" }} />
 
         <LettersRow chars={row2} columns={columns} />
         <PracticeRow columns={columns} />
         <PracticeRow columns={columns} />
-        <PracticeRow columns={columns} />
-        <PracticeRow columns={columns} />
       </div>
+    );
+  }
+
+  return (
+    <>
+      <style>{`
+        @page { size: A4 portrait; margin: 0; }
+        @media print {
+          html, body {
+            margin: 0; padding: 0;
+            background: none; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+          }
+          .app-shell { display: none !important; }
+          .practice-sheet-print-portal {
+            display: block !important;
+            position: absolute;
+            top: 0; left: 0;
+            width: 210mm;
+            box-sizing: border-box;
+            padding: 8mm 8mm;
+            background: #fff;
+          }
+          .no-print { display: none !important; }
+          .row-group-gap { height: 5mm !important; }
+          .letters-row-print { margin-bottom: 6.5mm !important; }
+          .practice-row-print { margin-bottom: 6.5mm !important; }
+        }
+      `}</style>
+
+      {/* Screen view — inside the app shell */}
+      <div className="no-print mb-4 flex items-center gap-4">
+        <Link
+          href="/varnamala"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+        >
+          ← Back to Varnamala
+        </Link>
+        <button
+          onClick={() => window.print()}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition-colors"
+        >
+          Save as PDF
+        </button>
+      </div>
+
+      <div
+        style={{
+          maxWidth: 720,
+          margin: "0 auto",
+          padding: "clamp(12px, 3vw, 24px)",
+        }}
+      >
+        <SheetBody />
+      </div>
+
+      {/* Print portal — direct child of <body>, outside .app-shell, hidden on screen */}
+      {mounted && createPortal(
+        <div className="practice-sheet-print-portal" style={{ display: "none" }}>
+          <SheetBody />
+        </div>,
+        document.body
+      )}
     </>
   );
 }
