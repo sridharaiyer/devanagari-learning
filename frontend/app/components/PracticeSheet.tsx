@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { Download, BookOpen } from "lucide-react";
 
 interface PracticeSheetProps {
   practiceTitle: string;
@@ -13,6 +14,7 @@ interface PracticeSheetProps {
   slug?: string;
   category?: "vowel" | "consonant" | "conjunct";
   roman?: string;
+  hasWords?: boolean;
 }
 
 const CELL_STYLE: React.CSSProperties = {
@@ -155,6 +157,7 @@ export default function PracticeSheet({
   slug,
   category,
   roman,
+  hasWords = false,
 }: PracticeSheetProps) {
   const [mounted, setMounted] = useState(false);
 
@@ -235,29 +238,38 @@ export default function PracticeSheet({
       `}</style>
 
       {/* Screen view — inside the app shell */}
-      <div className="no-print mb-4 flex items-center gap-4">
-        <Link
-          href="/varnamala"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+      <div style={{ maxWidth: 720, margin: "0 auto" }}>
+        <div
+          className="no-print flex items-center gap-4"
+          style={{ padding: "4px clamp(12px, 3vw, 24px) 20px" }}
         >
-          ← Back to Varnamala
-        </Link>
-        <button
-          onClick={() => window.print()}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition-colors"
-        >
-          Save as PDF
-        </button>
-      </div>
-
-      <div
-        style={{
-          maxWidth: 720,
-          margin: "0 auto",
-          padding: "clamp(12px, 3vw, 24px)",
-        }}
-      >
-        <SheetBody />
+          <Link
+            href="/varnamala"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+          >
+            ← Back to Varnamala
+          </Link>
+          {hasWords && slug && (
+            <Link
+              href={`/practice/${slug}/words`}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-indigo-300 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 text-sm font-medium hover:bg-indigo-50 dark:hover:bg-indigo-950 transition-colors"
+            >
+              <BookOpen size={16} strokeWidth={2} />
+              Words &amp; Sentences
+            </Link>
+          )}
+          <button
+            onClick={() => window.print()}
+            title="Save as PDF"
+            aria-label="Save as PDF"
+            className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition-colors"
+          >
+            <Download size={18} strokeWidth={2} />
+          </button>
+        </div>
+        <div style={{ padding: "clamp(12px, 3vw, 24px)", background: "#fff" }}>
+          <SheetBody />
+        </div>
       </div>
 
       {/* Print portal — direct child of <body>, outside .app-shell, hidden on screen */}
