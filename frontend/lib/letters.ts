@@ -29,7 +29,7 @@ const VOWELS: LetterEntry[] = [
     category: "vowel",
     sectionLabel: "स्वर",
     sectionLabelEng: "Vowels",
-    practiceTitle: "देवनागिरि स्वर लेखन अभ्यासः",
+    practiceTitle: "देवनागरी स्वर लेखन अभ्यासः",
     practiceSubtitle: "Devanagari Vowel Writing Practice",
     row1: ["अ", "आ", "इ", "ई", "उ", "ऊ", "ऋ", "ॠ"],
     row2: ["ऌ", "ॡ", "ए", "ऐ", "ओ", "औ", "अं", "अः"],
@@ -95,7 +95,7 @@ const CONSONANTS: LetterEntry[] = CONSONANT_DEFS.map(({ slug, base, roman, secti
   category: "consonant",
   sectionLabel,
   sectionLabelEng,
-  practiceTitle: "देवनागिरि व्यञ्जन लेखन अभ्यासः",
+  practiceTitle: "देवनागरी व्यञ्जन लेखन अभ्यासः",
   practiceSubtitle: `Devanagari Consonant Writing Practice — ${base} (${roman})`,
   ...consonantRows(base),
 }));
@@ -107,7 +107,7 @@ const CONJUNCTS: LetterEntry[] = CONJUNCT_DEFS.map(({ slug, base, roman }) => ({
   category: "conjunct",
   sectionLabel: "संयुक्त",
   sectionLabelEng: "Conjunct",
-  practiceTitle: "देवनागिरि व्यञ्जन लेखन अभ्यासः",
+  practiceTitle: "देवनागरी व्यञ्जन लेखन अभ्यासः",
   practiceSubtitle: `Devanagari Conjunct Writing Practice — ${base} (${roman})`,
   ...consonantRows(base),
 }));
